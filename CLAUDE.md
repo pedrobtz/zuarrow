@@ -276,22 +276,22 @@ The callers' file names end in `.yaml`, so the full set is dispatched with
 `gh workflow run native-checks.yaml --ref main`; it also runs weekly on
 Monday.
 
-### gctorture: wide on every push, step 20 on a schedule
+### gctorture: wide on every push, step 100 on a schedule
 
-gctorture at step 20 is the most sensitive setting and by far the slowest
-job, so its job has GitHub's six-hour limit (`timeout-minutes: 360`). It
-does not gate merges. Its own caller, `.github/workflows/gctorture.yaml`,
+gctorture at step 100, the sensitive step since 2026-12-03 (r-actions
+v1.49.0; step 20 before), is by far the slowest job, so its job has
+GitHub's six-hour limit (`timeout-minutes: 360`). It does not gate merges. Its own caller, `.github/workflows/gctorture.yaml`,
 copied from r-actions' `examples/gctorture.yml`, runs it in two ways:
 
 - **Every push and pull request runs the wide `quick-step` under a 10-minute
   budget** (`test-timeout-minutes`). Past the budget the check fails red.
   Widen the step to get back under it; don't skip tests to fit.
-- **Step 20 runs on a schedule**: daily while the roadmap is in active
+- **Step 100 runs on a schedule**: daily while the roadmap is in active
   development, weekly once the package is released and changes slow down.
   Changing the `cron` line is the switch. A red scheduled run opens an issue
   labelled `gctorture`, and the next green run closes it. That issue is
   fixed like any other defect, before the next stage merges.
-- **Dispatch step 20 on the branch before merging** a change to `PROTECT`s,
+- **Dispatch step 100 on the branch before merging** a change to `PROTECT`s,
   finalizers or external-pointer handles, and before `Full CI`,
   `v0.1.0 readiness` and the release commit:
   `gh workflow run gctorture.yaml --ref <branch>`. A green run on that commit

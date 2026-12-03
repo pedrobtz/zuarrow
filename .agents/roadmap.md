@@ -651,7 +651,7 @@ itself is left.
 - Every blocking and required review issue is closed.
 - Moved from Stage 10 (deviation, 2026-11-04): one hour of fuzzing
   clean, the upstream nanoarrow pull request for patch 0004 open, and a
-  step-20 gctorture run green on the merge commit.
+  step-100 gctorture run green on the merge commit.
 - The `pkg-cran-review` table is clean.
 - A full-profile r-actions run is green on the merge commit, which becomes
   the release commit.
