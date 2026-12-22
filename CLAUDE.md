@@ -259,7 +259,7 @@ calls gctorture. Its own and other callers:
   Ubuntu with every oracle installed and `ZUARROW_ORACLES=true`. r-actions
   has no workflow that runs tests outside the tarball, hence one of its own.
 - **`fuzz.yaml`** fuzzes the IPC reader built without R (`ZAR_STANDALONE`):
-  short runs on pull requests, a long run nightly, and a dispatch for the
+  short runs on pull requests, a long run weekly, and a dispatch for the
   hour clean on the release candidate that design §12 wants:
   `gh workflow run fuzz.yaml --ref <branch>`. Its seed commit is kept in
   step with `tests/testthat/fixtures-files.txt`.
@@ -274,7 +274,7 @@ calls gctorture. Its own and other callers:
 The callers' file names end in `.yaml`, so the full set is dispatched with
 `gh workflow run R-CMD-check.yaml --ref main` and
 `gh workflow run native-checks.yaml --ref main`; it also runs weekly on
-Monday.
+Saturday.
 
 ### gctorture: wide on every push, step 100 on a schedule
 
@@ -303,6 +303,15 @@ copied from r-actions' `examples/gctorture.yml`, runs it in two ways:
   the same input across versions) run a fixed sample. The caller sets an
   environment variable for it, `ZUARROW_GCTORTURE=true`, and
   `helper-gctorture.R` reads it. Every type, branch and error path still runs.
+
+Main is checked weekly: `R-CMD-check.yaml`, `coverage.yaml`,
+`alloc-failure.yaml`, `assurance.yaml`, `fuzz.yaml`, `gctorture.yaml`,
+`mutation.yaml`, `native-checks.yaml`, `oracles.yaml`,
+`vendor-upstream.yaml`, `vendor.yaml` run on Saturdays between 16:03 and
+16:53 UTC, five minutes apart, in the package's own slot of the portfolio's
+weekend window. The `schedule:` triggers were removed on 2026-11-15, while
+the repository was private and Actions minutes were metered, and restored on
+2026-12-22 now that it is public.
 
 ## Vendored native code
 
