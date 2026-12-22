@@ -5,6 +5,8 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   # The full set runs weekly and on demand:
   # `gh workflow run native-checks.yaml --ref main`.
+  schedule:
+    - cron: "38 16 * * 6"
   workflow_dispatch:
 
 name: native-checks
