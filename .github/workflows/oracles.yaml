@@ -21,9 +21,12 @@ on:
   # and the schedule checks main (r-actions README, "Pushes to main").
   schedule:
     - cron: "43 16 * * 6"
+  # On a pull request, only `full-ci` runs this, once; the next push does
+  # not (ci.md, Lean PRs). A push still starts the workflow, with every job
+  # skipped and no runner taken, so that it cancels a full run of the commit
+  # it replaces.
   pull_request:
-    # `labeled`/`unlabeled` so that adding or removing a CI label reruns it.
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [synchronize, labeled]
   workflow_dispatch:
 
 name: oracles
@@ -37,13 +40,17 @@ concurrency:
 
 jobs:
   changes:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/changes.yml@v1
     with:
       name: oracles
 
   oracles:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
